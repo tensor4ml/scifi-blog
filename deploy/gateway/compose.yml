@@ -1,0 +1,28 @@
+name: scifi-public
+
+services:
+  scifi-public-gateway:
+    image: lalasola/scifi:1.0.0
+    container_name: lalasola-scifi-public-gateway
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 64m
+    cpus: 0.15
+    tmpfs: [/tmp]
+    volumes:
+      - ./scifi-public.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      tunnel:
+        aliases: [scifi-public-gateway]
+      scifi: {}
+
+networks:
+  tunnel:
+    name: lalasola-tunnel-net
+    external: true
+  scifi:
+    name: lalasola-scifi-net
+    external: true
