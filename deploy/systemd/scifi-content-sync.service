@@ -1,0 +1,17 @@
+[Unit]
+Description=SCIFI content synchronization
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=scifi-sync
+Group=scifi-sync
+UMask=0022
+WorkingDirectory=/opt/lalasola/applications/scifi
+EnvironmentFile=/etc/scifi/content-sync.env
+ExecStart=/opt/lalasola/applications/scifi/.venv/bin/python scripts/sync_content.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/lalasola/applications/scifi/content-state /opt/lalasola/applications/scifi/logs
