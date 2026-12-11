@@ -1,4 +1,7 @@
 ---
+image:
+  path: media/hail-mary.webp
+  alt: 별빛이 비치는 우주복 헬멧
 slug: project-hail-mary
 title: 프로젝트 헤일메리
 category: wishlist

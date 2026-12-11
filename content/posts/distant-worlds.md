@@ -1,4 +1,7 @@
 ---
+image:
+  path: media/distant-worlds.webp
+  alt: 얼어붙은 외계 행성의 풍경
 slug: distant-worlds
 title: 먼 행성을 여행하며
 category: review

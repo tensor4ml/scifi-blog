@@ -1,4 +1,7 @@
 ---
+image:
+  path: media/first-contact.webp
+  alt: 고리 행성이 보이는 외계 관측소
 slug: first-contact
 title: 처음 만나는 낯선 세계
 category: wishlist

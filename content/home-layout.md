@@ -4,7 +4,7 @@ recommendations:
   - project-hail-mary.md
   - first-contact.md
 shelves:
-  - title: 밤의 도서관
+  - title: SCIFI의 큐레이션
     position: 1
     books:
       - project-hail-mary.md
