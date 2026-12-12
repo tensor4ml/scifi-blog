@@ -1,4 +1,7 @@
 ---
+image:
+  path: media/the-forever-war.webp
+  alt: 낡은 우주복을 입고 사진을 쥔 귀환병이 낯선 미래 도시를 내려다보는 모습
 slug: the-forever-war
 title: "영원한 전쟁 — 돌아올 때마다 고향은 더 멀어졌다"
 category: review
