@@ -1,0 +1,38 @@
+services:
+  scifi:
+    image: lalasola/scifi:1.0.0
+    container_name: lalasola-scifi
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 0.25
+    tmpfs:
+      - /tmp
+    volumes:
+      - type: bind
+        source: ${SCIFI_CONTENT_ROOT:-/opt/lalasola/applications/scifi/content-state}
+        target: /srv/scifi
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      scifi:
+        ipv4_address: ${SCIFI_INTERNAL_IP:-172.30.4.2}
+
+networks:
+  scifi:
+    name: lalasola-scifi-net
+    internal: true
+    ipam:
+      config:
+        - subnet: ${SCIFI_INTERNAL_SUBNET:-172.30.4.0/24}

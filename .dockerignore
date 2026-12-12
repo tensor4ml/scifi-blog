@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!deploy/
+!deploy/nginx/
+!deploy/nginx/site.conf
+!site/
+!site/**
+site/content/
