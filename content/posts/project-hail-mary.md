@@ -4,12 +4,12 @@ image:
   alt: 별빛이 비치는 우주복 헬멧
 slug: project-hail-mary
 title: 프로젝트 헤일메리
-category: wishlist
+category: review
 publishedAt: 2026-12-10
 summary: 지구에서는 한 사람을 우주선에 태우기 위해 절대권력이 필요했다. 우주에서는 친구 한 명이 잠든 곁을 지켜 달라는 부탁을 했다. 그레이스는 누구를 위해 기꺼이 목숨을 걸었을까.
 bookTitle: 프로젝트 헤일메리
 author: 앤디 위어
-readingStatus: unread
+readingStatus: read
 tags:
   - 하드 SF
   - 우주 탐험
