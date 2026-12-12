@@ -2,7 +2,7 @@
 coverStory: sample.md
 recommendations:
   - project-hail-mary.md
-  - first-contact.md
+  - ray-bradbury.md
 shelves:
   - title: SCIFI의 큐레이션
     position: 1
