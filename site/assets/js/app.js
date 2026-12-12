@@ -30,6 +30,26 @@ try {
   }
 } catch (error) { app.textContent = '콘텐츠를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; console.error(error); }
 
+function extendHomeCover() {
+  const header = document.querySelector('header');
+  if (!header || typeof ResizeObserver !== 'function') return;
+
+  // Only the cover consumes the measurement, so resizing it cannot resize the header.
+  function measureHeader() {
+    const height = header.getBoundingClientRect().height;
+    app.style.setProperty('--header-height', height > 0 ? height + 'px' : '0px');
+    header.classList.toggle('over-cover', height > 0);
+  }
+
+  try {
+    const observer = new ResizeObserver(measureHeader);
+    observer.observe(header, {box: 'border-box'});
+    measureHeader();
+  } catch (error) {
+    console.warn('기본 헤더를 유지합니다.', error);
+  }
+}
+
 function renderHome(data, bySlug) {
   const cover = bySlug(data.home.coverStory);
   const recommendations = (data.home.recommendations || []).map(bySlug).filter(Boolean);
@@ -55,6 +75,7 @@ function renderHome(data, bySlug) {
       <div id="list-${key}"></div></section>`).join('')}</div>
     <div class="sr-only" role="status"></div>`;
   app.insertAdjacentHTML('afterend', renderFooter());
+  extendHomeCover();
 
   for (const [key, posts] of Object.entries(groups)) {
     const container = document.getElementById('list-' + key);

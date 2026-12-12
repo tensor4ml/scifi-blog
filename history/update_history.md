@@ -104,3 +104,27 @@ README, 03 요구사항·구현 계획, 통합 설계와 이력에 운영 버전
 ### 콘텐츠 게시 · 2026-12-12 22:07 KST
 
 [레이 브래드버리, 화성에 고향을 지은 사람](https://scifi.lalasola.com/posts/ray-bradbury/)과 두 미국 초판 표지를 [커밋 1ba4e42](https://github.com/tensor4ml/scifi-blog/commit/1ba4e4273ac1b11f4bc4d00855e4ab915721c198)으로 게시했다. OCI 콘텐츠 동기화 성공 및 타이머 활성 상태를 확인했다. 공개 홈의 작가 목록과 상세 화면, 표지 두 장의 렌더링을 확인했고 본문과 두 이미지 모두 HTTP 200으로 게시용 빌드와 일치했다.
+
+### 콘텐츠 후속 게시 · 2026-12-12
+
+- [280a832](https://github.com/tensor4ml/scifi-blog/commit/280a832)에서 두 번째 추천을 레이 브래드버리 글로 교체했다. 큐레이션 순서는 유지했다.
+- [fece679](https://github.com/tensor4ml/scifi-blog/commit/fece679)에서 『프로젝트 헤일메리』 해설과 토론 질문, 첫 교신 삽화와 작가 사진을 게시하고 공개 화면에서 확인했다.
+
+## v0.4.0 · Iteration 04
+
+2026-12-12 23:00 KST · 로컬 구현 및 검증 완료
+
+[요구사항](../prd/prd04.md) · [계획](../change/change04.md) · [설계](../design/design.md) · [데스크톱](../BEYOND-header-desktop.png) · [모바일](../BEYOND-header-mobile.png)
+
+- site/assets/js/app.js에서 홈 헤더 높이를 측정하고 변경을 관찰한다. site/assets/css/scifi-v1.2.1.css를 추가해 커버를 상단까지 확장하고 세로 검정 음영과 골드 영문 메뉴를 적용했다. 추천 번호가 두 줄로 갈라지지 않게 했다. site/index.html과 README.md의 자산 참조 및 문서 상태를 갱신했다.
+- Python 6건, JavaScript 7건 통과. Chrome 320·390·759·760·761·768·1099·1100·1101·1440px에서 커버 시작점과 본문 간격, 가로 넘침, 추천 번호를 확인했다. 나눔스퀘어 네오 3종, 키보드 포커스, 목록·상세 단색 헤더, 분류별 페이지 이동, 모의 이미지·인덱스 실패와 관찰 기능 미지원 상태를 확인했다.
+- 모바일은 Chrome의 화면 폭을 조정해 검증했다.
+
+### OCI 운영 배포 · 2026-12-12 23:04 KST
+
+- Nginx 설정 검증 후 ARM64 이미지 `lalasola/scifi:1.2.1-20261212`로 SCIFI만 교체했다. 컨테이너 healthy 및 내부 인덱스 조회 성공. 이전 태그는 `1.2.0-20261212`, 서버의 임시 Compose 백업은 `/tmp/scifi-compose-before-04.53qsNZ`이다.
+- 공개 Chrome 1440px·390px에서 HTML, CSS, JS가 로컬 원본과 일치했다. 커버 상단 0px, 그라데이션과 본문 간격, 가로 넘침 없음, 헤일메리 링크와 상세 단색 헤더를 확인했다. 콘텐츠는 `fece679`로 유지했다.
+
+### 문서 동기화 · 2026-12-12
+
+[SCIFI 배포 문서](https://app.notion.com/p/4316215c402181109d7efcf0ce40e68d)와 [플랫폼 설계서](https://app.notion.com/p/42e6215c402181198793ffbe5fabc3ed)의 앱 버전과 검증 이력을 갱신했다. README와 04 요구사항·계획·통합 설계에 헤더 동작 및 검증 범위를 반영했다.

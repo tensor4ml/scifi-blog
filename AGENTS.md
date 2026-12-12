@@ -147,3 +147,4 @@ flowchart TD
 | 01 | [업데이트 이력](history/update_history.md) | 2026-12-10 기준 첫 구현, OCI 배포 및 외부 공개 완료 |
 | 02 | [요구사항 정의서](prd/prd02.md) · [구현 계획서](change/change02.md) · [통합 시스템 설계서](design/design.md) · [업데이트 이력](history/update_history.md) | 2026-12-11 OCI 운영 배포 및 공개 응답 확인 |
 | 03 | [요구사항 정의서](prd/prd03.md) · [구현 계획서](change/change03.md) · [통합 시스템 설계서](design/design.md) · [업데이트 이력](history/update_history.md) | 2026-12-12 홈 개편 OCI 운영 배포 및 공개 검증 완료 |
+| 04 | [요구사항 정의서](prd/prd04.md) · [구현 계획서](change/change04.md) · [통합 시스템 설계서](design/design.md) · [업데이트 이력](history/update_history.md) | 2026-12-12 헤더 OCI 운영 배포 및 공개 검증 완료 |
