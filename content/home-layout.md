@@ -8,6 +8,6 @@ shelves:
     position: 1
     books:
       - project-hail-mary.md
-      - first-contact.md
-      - distant-worlds.md
+      - the-martian-chronicles.md
+      - the-forever-war.md
 ---
