@@ -109,9 +109,9 @@ function renderFooter() {
   return `<footer>
     <a href="/" class="signature"><img width="88" height="88" src="/assets/images/book-star-03.webp" alt="">${document.querySelector('.masthead a').innerHTML}</a>
     <div>© 2026 lalalsola.com. All rights reserved.
-      <blockquote>“폭력은 무능한 자의 마지막 피난처다.”
-        <em lang="en">“Violence is the last refuge of the incompetent.”</em>
-        <cite>아이작 아시모프 · Isaac Asimov, Foundation</cite>
+      <blockquote>“지금 우리 삶의 가장 슬픈 면은 과학이 지식을 모으는 속도가 사회가 지혜를 모으는 속도보다 빠르다는 것이다.”
+        <em lang="en">“The saddest aspect of life right now is that science gathers knowledge faster than society gathers wisdom.”</em>
+        <cite>아이작 아시모프 · Isaac Asimov</cite>
       </blockquote>
     </div></footer>`;
 }

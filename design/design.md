@@ -1,6 +1,7 @@
 # SCIFI 통합 시스템 설계서
 
-- **설계 상태** Iteration 04 · 2026-12-12 OCI 운영 배포 및 공개 검증 완료.
+- **설계 상태** Iteration 05 OCI 운영 배포 및 공개 검증 완료.
+- **05 기준** [요구사항](../prd/prd05.md) · [구현 계획](../change/change05.md)
 - **04 기준** [요구사항](../prd/prd04.md) · [구현 계획](../change/change04.md) · [헤더 시안 05](../BEYOND-SciFi-header-05.png)
 - **03 기준** [요구사항](../prd/prd03.md) · [구현 계획](../change/change03.md) · [전체 시안 07](../BEYOND-SciFi-07.png)
 - **운영 기준** 2026-12-12 · `scifi.lalasola.com` · [업데이트 이력](../history/update_history.md)
@@ -222,9 +223,11 @@ sequenceDiagram
 푸터는 아래 순서로 줄을 나눈다. 저작권 명의는 요청한 철자를 유지하며 운영 도메인은 변경하지 않는다. 영문 인용에 `lang="en"`을 지정한다.
 
 1. © 2026 lalalsola.com. All rights reserved.
-2. “폭력은 무능한 자의 마지막 피난처다.”
-3. “Violence is the last refuge of the incompetent.”
-4. 아이작 아시모프 · Isaac Asimov, Foundation
+2. “지금 우리 삶의 가장 슬픈 면은 과학이 지식을 모으는 속도가 사회가 지혜를 모으는 속도보다 빠르다는 것이다.”
+3. “The saddest aspect of life right now is that science gathers knowledge faster than society gathers wisdom.”
+4. 아이작 아시모프 · Isaac Asimov
+
+인용문은 [출처 기록](https://quoteinvestigator.com/2022/02/07/science-wisdom/)을 참고한다. 문구가 길어지므로 좁은 화면에서도 글자가 자연스럽게 줄바꿈하고 가로로 넘치지 않아야 한다.
 
 ### 5.1 브라우저 조회 및 표시
 
@@ -289,7 +292,7 @@ sequenceDiagram
 
 헤더 측정 실패 시 기본 단색 배경과 기존 커버 배치를 유지한다. 커버 이미지 로드 실패 시 어두운 바탕에서 메뉴와 본문을 읽을 수 있어야 한다. 인덱스 요청 실패는 기존 오류 안내로 처리한다. 빈 분류는 정상 상태로 처리한다. 브라우저 로그 수집 API를 추가하지 않으며 기존 서버 로그 경계를 유지한다.
 
-- **운영 이미지** 2026-12-12 배포된 SCIFI 앱은 `lalasola/scifi:1.2.1-20261212`이다. 공개 Gateway는 `lalasola/scifi:1.0.0`을 유지한다. 저장소의 `deploy/compose.yml`에는 앱 태그 `lalasola/scifi:1.0.0`이 남아 있으므로 현재 운영 구성은 OCI의 `/opt/lalasola/applications/scifi/deploy/compose.yml`과 배포 이력을 확인한다.
+- **운영 이미지** 2026-12-12 배포된 SCIFI 앱은 `lalasola/scifi:1.2.2-20261213`이다. 공개 Gateway는 `lalasola/scifi:1.0.0`을 유지한다. 저장소의 `deploy/compose.yml`에는 앱 태그 `lalasola/scifi:1.0.0`이 남아 있으므로 현재 운영 구성은 OCI의 `/opt/lalasola/applications/scifi/deploy/compose.yml`과 배포 이력을 확인한다.
 - **공개 경계** Cloudflare Tunnel의 SCIFI hostname은 별도 컨테이너 `scifi-public-gateway:8081`로 연결된다. 전용 Gateway는 SCIFI hostname을 받아 내부 `172.30.4.2:8080`만 대상으로 삼는다. `apps.lalasola.com`은 기존 보호 Gateway의 `8080`과 Cloudflare Access를 사용한다. SCIFI 컨테이너는 전용 내부 네트워크와 읽기 전용 콘텐츠 마운트를 사용하고 호스트 포트를 공개하지 않는다. [공개 Gateway 구성](../deploy/gateway/compose.yml)
 - **게시 경계** 콘텐츠 게시 작업에는 대상 저장소용 자격 증명과 작업 디렉터리 권한만 부여한다. GitHub 원본의 콘텐츠에서 배포 스크립트를 실행하지 않는다. Markdown 원시 HTML은 비활성화하고, 메타데이터는 텍스트로 표시한다. 링크는 안전한 스킴, 이미지는 검증된 같은 출처 경로를 사용한다.
 - **오류 로그** Python 런타임, GitHub API 연동, 파싱·검증·공개 전환 예외는 `logs/error.log`에 시각, 단계, 커밋, 관련 파일과 상세 Traceback을 남긴다. 인증 정보, 요청 헤더의 비밀값, 전체 응답 본문은 로그와 GitHub 상태에서 제외한다. Nginx 및 Gateway는 각 서비스의 HTTP 오류 로그를 남기며, 스모크 점검에서 발생한 서비스 연동 오류는 게시 작업 오류 로그에도 기록한다.
@@ -321,3 +324,9 @@ sequenceDiagram
 - 시안 05와 비교해 행성·탐사자 위치와 음영의 연속성을 확인한다. 기본 커버, 밝은 사용자 지정 커버, 이미지 실패 상태에서 일반 글자 대비가 4.5:1 이상인지 확인한다.
 - 홈·목록·상세와 오류 상태에서 홈 링크, 한영 메뉴, 현재 메뉴, 키보드 포커스와 추천 링크를 점검한다. 실제 나눔스퀘어 네오 굵기와 푸터 심벌도 확인한다.
 - 새 CSS와 JS 응답 및 최초 커버 한 장 요청을 확인한다. 7절의 Python·JavaScript 회귀 테스트와 분류별 독립 페이지 이동 검증을 수행한다.
+
+### 7.3 Iteration 05 인수 기준
+
+- 홈 푸터의 한글·영문 문구와 작가명을 요구사항과 대조하고 기존 작품명 표시가 제거됐는지 확인한다.
+- 1440·768·390·320px에서 줄바꿈, 가로 넘침, 저작권, 로고, 기존 한글 폰트와 영문 언어 속성을 확인한다.
+- HTML의 JavaScript 버전 참조와 실제 응답을 확인하고 기존 Python 및 JavaScript 회귀 테스트를 실행한다.

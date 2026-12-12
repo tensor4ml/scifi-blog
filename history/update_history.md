@@ -128,3 +128,20 @@ README, 03 요구사항·구현 계획, 통합 설계와 이력에 운영 버전
 ### 문서 동기화 · 2026-12-12
 
 [SCIFI 배포 문서](https://app.notion.com/p/4316215c402181109d7efcf0ce40e68d)와 [플랫폼 설계서](https://app.notion.com/p/42e6215c402181198793ffbe5fabc3ed)의 앱 버전과 검증 이력을 갱신했다. README와 04 요구사항·계획·통합 설계에 헤더 동작 및 검증 범위를 반영했다.
+
+
+## v0.5.0 · Iteration 05
+
+2026-12-13 · 로컬 구현 및 검증 완료
+
+[요구사항](../prd/prd05.md) · [구현 계획](../change/change05.md) · [통합 설계](../design/design.md)
+
+- `site/assets/js/app.js`의 푸터 한영 인용문을 교체하고 이전 작품명을 제거했다. `site/index.html`의 JavaScript 참조를 갱신했다.
+- 320px 화면에서 기존 날짜와 추천 화살표의 축소로 인한 가로 넘침을 발견해 `site/assets/css/scifi-v1.2.2.css`에서 보정했다.
+- Python 테스트 6건, JavaScript 테스트 7건 통과. Chrome의 1440·768·390·320px 화면에서 인용문, 영문 언어 속성, 폰트 스택 및 가로 넘침을 확인했다.
+
+
+### OCI 운영 배포 · 2026-12-13
+
+- 앱 이미지 `lalasola/scifi:1.2.2-20261213`을 배포하고 Nginx 설정, 컨테이너 healthy 및 내부 콘텐츠 조회를 확인했다. 이전 이미지는 `1.2.1-20261212`, 서버 설정 백업은 `/tmp/scifi-compose-before-05.a7x6tR`이다.
+- 공개 Chrome 1440·768·390·320px에서 한영 인용문과 언어 속성, 한글 폰트 스택과 가로 넘침을 확인했다.
