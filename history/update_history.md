@@ -165,3 +165,4 @@ README, 03 요구사항·구현 계획, 통합 설계와 이력에 운영 버전
 - ARM64 이미지 `lalasola/scifi:1.2.3-20261213`을 빌드(`nginx -t` 통과)해 OCI에 배포했다. 이전 이미지는 `1.2.2-20261213`, 서버 설정 백업은 `/tmp/scifi-compose-before-06.onbig5`이다.
 - OCI 호스트의 `/opt/lalasola/applications/scifi/scripts/build_content.py`를 갱신하고 `scifi-content-sync.service`를 실행해 커밋 `f517b4b` 기준 `/srv/scifi/current/sitemap.xml`을 생성했다.
 - 공개 HTTPS(`https://scifi.lalasola.com`)에서 `/robots.txt` (`200`, `text/plain`), `/sitemap.xml` (`200`, `text/xml; charset=utf-8`, `Cache-Control: no-cache`), `/assets/js/seo-06.mjs` (`200`, `application/javascript`), HTML의 `app.js?v=seo-06` 참조를 확인했다.
+- Google Search Console HTML 태그 소유권 인증(`google-site-verification`)을 `site/index.html`에 반영해 이미지 `lalasola/scifi:1.2.4-20261213`으로 재배포했다.

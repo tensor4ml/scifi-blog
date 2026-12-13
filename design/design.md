@@ -311,7 +311,7 @@ sequenceDiagram
 
 헤더 측정 실패 시 기본 단색 배경과 기존 커버 배치를 유지한다. 커버 이미지 로드 실패 시 어두운 바탕에서 메뉴와 본문을 읽을 수 있어야 한다. 인덱스 요청 실패는 기존 오류 안내로 처리한다. 빈 분류는 정상 상태로 처리한다. 브라우저 로그 수집 API를 추가하지 않으며 기존 서버 로그 경계를 유지한다.
 
-- **운영 이미지** 2026-12-13 배포된 SCIFI 앱은 `lalasola/scifi:1.2.3-20261213`이다. 공개 Gateway는 `lalasola/scifi:1.0.0`을 유지한다. 저장소의 `deploy/compose.yml`에는 앱 태그 `lalasola/scifi:1.0.0`이 남아 있으므로 현재 운영 구성은 OCI의 `/opt/lalasola/applications/scifi/deploy/compose.yml`과 배포 이력을 확인한다.
+- **운영 이미지** 2026-12-13 배포된 SCIFI 앱은 `lalasola/scifi:1.2.4-20261213`이다. 공개 Gateway는 `lalasola/scifi:1.0.0`을 유지한다. 저장소의 `deploy/compose.yml`에는 앱 태그 `lalasola/scifi:1.0.0`이 남아 있으므로 현재 운영 구성은 OCI의 `/opt/lalasola/applications/scifi/deploy/compose.yml`과 배포 이력을 확인한다.
 - **공개 경계** Cloudflare Tunnel의 SCIFI hostname은 별도 컨테이너 `scifi-public-gateway:8081`로 연결된다. 전용 Gateway는 SCIFI hostname을 받아 내부 `172.30.4.2:8080`만 대상으로 삼는다. `apps.lalasola.com`은 기존 보호 Gateway의 `8080`과 Cloudflare Access를 사용한다. SCIFI 컨테이너는 전용 내부 네트워크와 읽기 전용 콘텐츠 마운트를 사용하고 호스트 포트를 공개하지 않는다. [공개 Gateway 구성](../deploy/gateway/compose.yml)
 - **게시 경계** 콘텐츠 게시 작업에는 대상 저장소용 자격 증명과 작업 디렉터리 권한만 부여한다. GitHub 원본의 콘텐츠에서 배포 스크립트를 실행하지 않는다. Markdown 원시 HTML은 비활성화하고, 메타데이터는 텍스트로 표시한다. 링크는 안전한 스킴, 이미지는 검증된 같은 출처 경로를 사용한다.
 - **오류 로그** Python 런타임, GitHub API 연동, 파싱·검증·공개 전환 예외는 `logs/error.log`에 시각, 단계, 커밋, 관련 파일과 상세 Traceback을 남긴다. 인증 정보, 요청 헤더의 비밀값, 전체 응답 본문은 로그와 GitHub 상태에서 제외한다. Nginx 및 Gateway는 각 서비스의 HTTP 오류 로그를 남기며, 스모크 점검에서 발생한 서비스 연동 오류는 게시 작업 오류 로그에도 기록한다.
