@@ -152,3 +152,4 @@ flowchart TD
 | 03 | [요구사항 정의서](prd/prd03.md) · [구현 계획서](change/change03.md) · [통합 시스템 설계서](design/design.md) · [업데이트 이력](history/update_history.md) | 2026-12-12 홈 개편 OCI 운영 배포 및 공개 검증 완료 |
 | 04 | [요구사항 정의서](prd/prd04.md) · [구현 계획서](change/change04.md) · [통합 시스템 설계서](design/design.md) · [업데이트 이력](history/update_history.md) | 2026-12-12 헤더 OCI 운영 배포 및 공개 검증 완료 |
 | 05 | [요구사항 정의서](prd/prd05.md) · [구현 계획서](change/change05.md) · [통합 시스템 설계서](design/design.md) · [업데이트 이력](history/update_history.md) | 2026-12-13 푸터 변경 OCI 운영 배포 및 공개 검증 완료 |
+| 06 | [요구사항 정의서](prd/prd06.md) · [구현 계획서](change/change06.md) · [통합 시스템 설계서](design/design.md) · [업데이트 이력](history/update_history.md) | 2026-12-13 SEO 기반 구축 로컬 구현 및 검증 완료 (OCI 배포 대기) |

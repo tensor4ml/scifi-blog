@@ -1,6 +1,7 @@
 # SCIFI 통합 시스템 설계서
 
-- **설계 상태** Iteration 05 OCI 운영 배포 및 공개 검증 완료.
+- **설계 상태** Iteration 06 설계 반영 완료 (Iteration 05 OCI 운영 배포 중).
+- **06 기준** [요구사항](../prd/prd06.md) · [구현 계획](../change/change06.md)
 - **05 기준** [요구사항](../prd/prd05.md) · [구현 계획](../change/change05.md)
 - **04 기준** [요구사항](../prd/prd04.md) · [구현 계획](../change/change04.md) · [헤더 시안 05](../BEYOND-SciFi-header-05.png)
 - **03 기준** [요구사항](../prd/prd03.md) · [구현 계획](../change/change03.md) · [전체 시안 07](../BEYOND-SciFi-07.png)
@@ -22,6 +23,7 @@ flowchart LR
     V --> B[브라우저 app.js]
     S -->|Nginx를 통한 인덱스 조회| B
     B --> H[home-03.mjs 분류와 페이지 계산]
+    B --> SEO[seo-06.mjs 메타와 JSON-LD]
     B --> M[markdown.js 상세 본문]
     B -->|홈에서만| R[헤더 높이 측정 및 변경 감지]
     R -->|CSS 변수 갱신| C[커버 확장과 헤더 음영]
@@ -81,11 +83,15 @@ classDiagram
         renderArchive()
         renderArticle()
         renderMarkdown()
+        applyPageMeta()
     }
     class HomeLists {
         groupPosts(posts)
         pageFor(posts, page)
         formatDate(publishedAt)
+    }
+    class PageMeta {
+        buildPageMeta(context)
     }
     class HeaderLayout {
         headerHeight
@@ -93,6 +99,7 @@ classDiagram
         observeResize()
     }
     BrowserView --> HeaderLayout : 홈 커버 배치
+    BrowserView --> PageMeta : 메타·JSON-LD 계산
     class HomeState {
         pagesByCategory
         postsByCategory
@@ -108,7 +115,7 @@ classDiagram
     BrowserView --> ContentIndex : 조회
 ```
 
-다이어그램은 논리적 책임과 데이터 관계를 나타낸다. `scripts/sync_content.py`는 GitHub 조회·게시 전환·상태 통지를 맡는다. `scripts/build_content.py`는 `scripts/content_schema.py`로 원본을 검증해 목록을 생성한다. `site/index.html`은 공통 헤더와 초기 로딩 상태를 제공한다. 브라우저의 `app.js`는 인덱스 조회와 화면 분기를 맡고, `markdown.js`는 상세 본문의 Markdown을 렌더링한다. 04에서는 HTML의 참조를 `scifi-v1.2.1.css`와 `app.js?v=header-04`로 갱신한다. 이전 03의 `scifi-v1.2.0.css`와 이전 CSS 파일을 보존한다. HomeLists는 `home-03.mjs`의 순수 함수 모음이며 HomeState는 브라우저 메모리에만 존재한다. 스타일을 변경할 때는 배포 파일에 반영하고 새 버전 파일명과 HTML 참조를 함께 변경해 캐시 혼합을 방지한다.
+다이어그램은 논리적 책임과 데이터 관계를 나타낸다. `scripts/sync_content.py`는 GitHub 조회·게시 전환·상태 통지를 맡는다. `scripts/build_content.py`는 `scripts/content_schema.py`로 원본을 검증해 목록(`index.json`)과 사이트맵(`sitemap.xml`)을 생성한다. `site/index.html`은 공통 헤더, 기본 SEO 메타 태그와 초기 로딩 상태를 제공한다. 브라우저의 `app.js`는 인덱스 조회, 화면 분기와 `<head>` 메타 갱신을 맡고, `markdown.js`는 상세 본문의 Markdown을 렌더링한다. 06에서는 HTML의 스타일 참조(`scifi-v1.2.2.css`)를 유지하고 스크립트 참조를 `app.js?v=seo-06`으로 갱신하며, `site/robots.txt`와 `seo-06.mjs`를 추가한다. HomeLists는 `home-03.mjs`, PageMeta는 `seo-06.mjs`의 순수 함수 모음이며 HomeState는 브라우저 메모리에만 존재한다. 스타일을 변경할 때는 배포 파일에 반영하고 새 버전 파일명과 HTML 참조를 함께 변경해 캐시 혼합을 방지한다.
 
 ### 2.1 원본 파일 구조
 
@@ -154,12 +161,14 @@ shelves:
 
 ## 3. 공개 경로, 파일과 외부 API
 
-04도 기존 스키마 버전 1과 GitHub API 계약을 유지한다. DB, 세션 저장소, 페이지 조회 API를 추가하지 않는다. 정적 JS 모듈은 로컬과 Nginx 모두에서 JavaScript MIME 형식으로 제공되어야 한다.
+06도 기존 스키마 버전 1과 GitHub API 계약을 유지한다. DB, 세션 저장소, 페이지 조회 API를 추가하지 않는다. 정적 JS 모듈(`home-03.mjs`, `seo-06.mjs`)은 로컬과 Nginx 모두에서 JavaScript MIME 형식으로 제공되어야 한다.
 
 | 경로 | 제공 내용과 동작 |
 | --- | --- |
 | `/`, `/archive/` | 홈과 글 목록의 HTML 진입점. |
-| `/posts/<slug>/` | 유효한 형식의 `slug`를 정적 상세 진입점에 연결한다. 활성 목록에 글이 없으면 브라우저가 삭제 또는 미등록 안내와 목록 링크를 표시한다. 정적 상세 진입점의 응답과 화면의 글 존재 확인은 별개다. |
+| `/posts/<slug>/` | 유효한 형식의 `slug`를 정적 상세 진입점에 연결한다. 활성 목록에 글이 없으면 브라우저가 삭제 또는 미등록 안내와 목록 링크를 표시하고 `<meta name="robots" content="noindex">`를 설정한다. 정적 상세 진입점의 응답과 화면의 글 존재 확인은 별개다. |
+| `/robots.txt` | 검색 크롤러 정책(`Allow: /`, `Disallow: /healthz`)과 `Sitemap: https://scifi.lalasola.com/sitemap.xml`을 `text/plain` 및 `Cache-Control: no-cache`로 제공한다. |
+| `/sitemap.xml` | 활성 스냅샷의 `sitemap.xml`을 `application/xml; charset=utf-8` 및 `Cache-Control: no-cache`로 제공한다. 홈, 전체 목록, 4개 분류 목록과 모든 공개 글 상세 URL 및 `<lastmod>`를 포함한다. |
 | `/assets/fonts/`, `/assets/images/` | `site/assets/`에 포함된 폰트와 저작권·라이선스 문서, 커버·배경 이미지를 사이트와 같은 출처에서 제공한다. |
 | `/content/index.json` | 활성 리비전의 콘텐츠 인덱스. 정수 `schemaVersion`은 `1`, `revision`은 공개된 커밋 SHA다. `posts` 배열에 글별 `publishedAt`, 카드와 필터에 필요한 필드 및 `markdownPath`를 넣고, `home`에 `coverStory`, `recommendations`, `shelves`의 글 식별자를 넣는다. |
 | `/content/<revision>/posts/<slug>.md` | 해당 글의 공개 Markdown. 리비전이 활성본과 일치할 때만 제공한다. |
@@ -203,7 +212,7 @@ sequenceDiagram
 ```
 
 - 기본 확인 주기는 5분이다. 한 실행이 활성 교체까지 완료한 뒤 다른 작업이 시작되도록 잠금을 적용한다. 내려받는 동안 브랜치가 바뀌었으면 해당 파일 묶음의 공개를 건너뛰고 다음 실행에서 새 헤드를 확인한다.
-- 호스트의 콘텐츠 루트는 준비 작업 공간, 커밋별 보관본, 운영 상태, 현재 버전을 가리키는 `current`로 구성한다. 한 보관본 안에는 `index.json`과 해당 리비전 명의 하위 콘텐츠 폴더가 있다. 같은 파일시스템에서 `current`를 원자적으로 바꾼다. Nginx는 `current` 아래 인덱스와 현재 리비전의 글·이미지만 제공한다. 준비 공간·이전 보관본·이력·비밀 파일은 공개 경로에 매핑하지 않는다.
+- 호스트의 콘텐츠 루트는 준비 작업 공간, 커밋별 보관본, 운영 상태, 현재 버전을 가리키는 `current`로 구성한다. 한 보관본 안에는 `index.json`, `sitemap.xml`과 해당 리비전 명의 하위 콘텐츠 폴더가 있다. 같은 파일시스템에서 `current`를 원자적으로 바꾼다. Nginx는 `current` 아래 인덱스·사이트맵과 현재 리비전의 글·이미지만 제공한다. 준비 공간·이전 보관본·이력·비밀 파일은 공개 경로에 매핑하지 않는다.
 - 일시적인 네트워크 오류는 다음 실행에서 재시도한다. 같은 커밋에서 확정된 검증 오류는 GitHub에 한 번 기록하고 소스가 수정된 뒤 다시 평가한다. API 상태 기록이 실패하면 로컬에 저장해 재전송하며, 아직 GitHub 커밋을 확인할 수 없는 장애는 호스트 로그에서 확인한다.
 - 승인된 공개본을 수동으로 되돌릴 때는 타이머를 먼저 중지하고 직전 보관본으로 활성 위치를 교체한 뒤 내부 응답을 확인한다. 수정된 게시 커밋을 준비한 후 동기화를 재개한다.
 
@@ -288,6 +297,16 @@ sequenceDiagram
 
 **반응형과 자산** — 1100px 초과는 제호와 메뉴 한 줄, 761~1100px은 제호 아래 메뉴 한 줄, 760px 이하는 제호 아래 메뉴 3개와 2개로 배치한다. 모바일에서는 마지막 메뉴 행까지 음영을 유지한다. 기존 커버 한 장을 사용하고 필요하면 초점만 조정한다. 헤더는 글자 로고만 사용하며 푸터 심벌과 파비콘은 유지한다.
 
+### 5.4 Iteration 06 · 검색엔진 최적화(SEO) 메타와 크롤러 안내
+
+- **크롤러 정책과 사이트맵** — `site/robots.txt`는 공개 경로 수집을 허용하고 `/healthz`를 제외하며 `https://scifi.lalasola.com/sitemap.xml`을 안내한다. `scripts/build_content.py`는 빌드 시 Sitemaps 0.9 규격의 `sitemap.xml`을 스냅샷 루트에 생성한다. 기준 도메인은 `--site-url` 인자, 환경변수 `SCIFI_SITE_URL`, 기본값 `https://scifi.lalasola.com` 순으로 결정한다. `<lastmod>`는 글 상세에 `publishedAt`, 홈·전체 목록·분류 목록에 해당 범위의 최신 `publishedAt`을 기록한다(글이 없는 분류는 생략).
+- **기본 메타와 동적 갱신** — `site/index.html`에 기본 `description`, `canonical`, Open Graph(`og:*`), Twitter Card(`twitter:*`)를 둔다. 브라우저의 `seo-06.mjs`(`buildPageMeta`)는 경로와 인덱스를 바탕으로 페이지별 메타를 계산하고 `app.js`(`applyPageMeta`)가 `<head>`에 반영한다.
+  - 홈(`/`): `BEYOND SciFi`, 사이트 소개, `og:type="website"`, `coverStoryImage` 또는 `/assets/images/planet-03.webp` 절대 URL, `WebSite` JSON-LD.
+  - 목록(`/archive/`): 분류 지정 시 `<분류명> — BEYOND SciFi`, 미지정 시 `전체 목록 — BEYOND SciFi`. `canonical`은 `category`만 유지하고 `q`·`tag` 파라미터는 제외한다.
+  - 글 상세(`/posts/<slug>/`): `<글 제목> — BEYOND SciFi`, `summary`, `og:type="article"`, 글의 `image` 또는 기본 이미지 절대 URL, `Article` JSON-LD(`headline`, `description`, `datePublished`, `url`, `inLanguage`, `image`, `keywords`, `publisher`).
+  - 미등록 글: `글을 찾을 수 없습니다 — BEYOND SciFi`와 `<meta name="robots" content="noindex">`를 적용해 Soft 404 색인을 방지한다.
+- **운영 동기화 경계** — 앱 이미지에 `site/robots.txt`, `seo-06.mjs`, 갱신된 `index.html`·`app.js`·`deploy/nginx/site.conf`를 포함하고, OCI 호스트의 콘텐츠 동기화 스크립트(`scripts/build_content.py`)도 함께 갱신해 이후 콘텐츠 변경 시 앱 재배포 없이 `sitemap.xml`이 자동 갱신되도록 한다.
+
 ## 6. 운영 경계와 로그
 
 헤더 측정 실패 시 기본 단색 배경과 기존 커버 배치를 유지한다. 커버 이미지 로드 실패 시 어두운 바탕에서 메뉴와 본문을 읽을 수 있어야 한다. 인덱스 요청 실패는 기존 오류 안내로 처리한다. 빈 분류는 정상 상태로 처리한다. 브라우저 로그 수집 API를 추가하지 않으며 기존 서버 로그 경계를 유지한다.
@@ -330,3 +349,10 @@ sequenceDiagram
 - 홈 푸터의 한글·영문 문구와 작가명을 요구사항과 대조하고 기존 작품명 표시가 제거됐는지 확인한다.
 - 1440·768·390·320px에서 줄바꿈, 가로 넘침, 저작권, 로고, 기존 한글 폰트와 영문 언어 속성을 확인한다.
 - HTML의 JavaScript 버전 참조와 실제 응답을 확인하고 기존 Python 및 JavaScript 회귀 테스트를 실행한다.
+
+### 7.4 Iteration 06 인수 기준
+
+- `uv run python -m unittest discover -s tests`로 기존 회귀 6건과 `sitemap.xml` 생성·XML 파싱 유효성·필수 URL·`<lastmod>`·`SCIFI_SITE_URL` 오버라이드 테스트를 통과한다.
+- `node --test tests/home-03.test.mjs tests/seo-06.test.mjs`로 기존 홈 7건과 홈·목록·분류·상세·미등록 글의 메타 및 JSON-LD 계산 테스트를 통과한다.
+- 로컬 미리보기와 운영 배포 후 `/robots.txt`와 `/sitemap.xml`의 HTTP 200, MIME 형식(`text/plain`, `application/xml`), `Cache-Control: no-cache`, 실제 URL 목록을 확인한다.
+- 홈, `/archive/`, `/archive/?category=review&q=test`, 글 상세, 미등록 글에서 `<title>`, `description`, `canonical`, `og:*`, `twitter:*`, `robots`, JSON-LD가 명세대로 갱신되고 기존 화면 회귀가 없는지 확인한다.

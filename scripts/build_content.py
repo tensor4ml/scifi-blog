@@ -2,13 +2,44 @@
 
 import argparse
 import json
+import os
 from pathlib import Path, PurePosixPath
 import shutil
+from urllib.parse import quote
+import xml.etree.ElementTree as ET
 
 from content_schema import read_document, validate_post
 
+DEFAULT_SITE_URL = "https://scifi.lalasola.com"
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+CATEGORIES = ("review", "author", "wishlist", "essay")
 
-def build(source: Path, target: Path, revision: str) -> None:
+
+def build_sitemap(posts: list[dict], site_url: str) -> str:
+    """Build a Sitemaps 0.9 XML document for the home, archive, category, and post URLs."""
+    base = site_url.rstrip("/")
+    urlset = ET.Element("urlset", xmlns=SITEMAP_NS)
+    latest = max((post["publishedAt"] for post in posts), default=None)
+
+    def add_url(loc: str, lastmod: str | None = None) -> None:
+        url = ET.SubElement(urlset, "url")
+        ET.SubElement(url, "loc").text = loc
+        if lastmod:
+            ET.SubElement(url, "lastmod").text = lastmod
+
+    add_url(f"{base}/", latest)
+    add_url(f"{base}/archive/", latest)
+    for category in CATEGORIES:
+        category_latest = max((post["publishedAt"] for post in posts if post["category"] == category), default=None)
+        add_url(f"{base}/archive/?category={category}", category_latest)
+    for post in posts:
+        add_url(f"{base}/posts/{quote(post['slug'], safe='')}/", post["publishedAt"])
+
+    ET.indent(urlset, space="  ")
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(urlset, encoding="unicode") + "\n"
+
+
+def build(source: Path, target: Path, revision: str, site_url: str | None = None) -> None:
     if not revision.isascii() or not revision.isalnum():
         raise ValueError("리비전은 영문과 숫자로 구성해야 합니다")
     layout, _ = read_document(source / "home-layout.md")
@@ -69,6 +100,8 @@ def build(source: Path, target: Path, revision: str) -> None:
         _, body = read_document(source / "posts" / filename)
         (snapshot / "posts" / f"{slug}.md").write_text(body, encoding="utf-8")
     (target / "index.json").write_text(json.dumps({"schemaVersion": 1, "revision": revision, "posts": posts, "home": home}, ensure_ascii=False), encoding="utf-8")
+    resolved_site_url = (site_url or os.environ.get("SCIFI_SITE_URL") or DEFAULT_SITE_URL).strip()
+    (target / "sitemap.xml").write_text(build_sitemap(posts, resolved_site_url), encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -76,5 +109,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("target", type=Path)
     parser.add_argument("revision")
+    parser.add_argument("--site-url", default=None)
     args = parser.parse_args()
-    build(args.source, args.target, args.revision)
+    build(args.source, args.target, args.revision, site_url=args.site_url)

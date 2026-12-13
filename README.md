@@ -24,11 +24,11 @@ uv run python scripts/preview.py
 
 브라우저에서 `http://127.0.0.1:8000`을 엽니다. 콘텐츠를 수정한 후 두 번째 명령을 다시 실행하고 브라우저를 새로 고칩니다. 예시 글과 작가명은 화면 확인용입니다.
 
-운영 및 로컬 HTML은 `site/assets/css/scifi-v1.2.2.css`와 `app.js?v=footer-05`를 사용합니다. 홈에서 창 폭을 1100px와 760px 전후로 바꿔 커버가 화면 상단까지 이어지고 메뉴가 본문을 가리지 않는지 확인합니다.
+운영 및 로컬 HTML은 `site/assets/css/scifi-v1.2.2.css`와 `app.js?v=seo-06`를 사용합니다. 홈에서 창 폭을 1100px와 760px 전후로 바꿔 커버가 화면 상단까지 이어지고 메뉴가 본문을 가리지 않는지 확인합니다. 로컬 미리보기에서 `/robots.txt`와 `/sitemap.xml`도 함께 확인할 수 있습니다.
 
 스타일을 변경할 때 배포할 CSS를 새 버전 파일명으로 저장하고 `site/index.html`의 참조를 함께 변경합니다. HTML은 운영 Nginx에서 `Cache-Control: no-cache`로 재검증합니다.
 
-JavaScript 테스트에는 Node.js가 필요합니다. 테스트는 `uv run python -m unittest discover -s tests`와 `node --test tests/home-03.test.mjs`로 실행합니다. 홈에서 분류별 11건 이상이면 페이지 이동이 표시됩니다.
+JavaScript 테스트에는 Node.js가 필요합니다. 테스트는 `uv run python -m unittest discover -s tests`와 `node --test tests/home-03.test.mjs tests/seo-06.test.mjs`로 실행합니다. 홈에서 분류별 11건 이상이면 페이지 이동이 표시됩니다.
 
 ## 콘텐츠 작성
 

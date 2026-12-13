@@ -145,3 +145,17 @@ README, 03 요구사항·구현 계획, 통합 설계와 이력에 운영 버전
 
 - 앱 이미지 `lalasola/scifi:1.2.2-20261213`을 배포하고 Nginx 설정, 컨테이너 healthy 및 내부 콘텐츠 조회를 확인했다. 이전 이미지는 `1.2.1-20261212`, 서버 설정 백업은 `/tmp/scifi-compose-before-05.a7x6tR`이다.
 - 공개 Chrome 1440·768·390·320px에서 한영 인용문과 언어 속성, 한글 폰트 스택과 가로 넘침을 확인했다.
+
+## v0.6.0 · Iteration 06
+
+2026-12-13 · 로컬 구현 및 검증 완료 (OCI 운영 배포 대기)
+
+[요구사항](../prd/prd06.md) · [구현 계획](../change/change06.md) · [통합 설계](../design/design.md)
+
+- `site/robots.txt`를 추가해 공개 경로 수집을 허용하고 `/healthz`를 제외하며 `https://scifi.lalasola.com/sitemap.xml`을 안내했다.
+- `scripts/build_content.py`에 `build_sitemap()`을 추가해 빌드 시 홈·전체 목록·4개 분류·모든 공개 글 상세 URL과 `<lastmod>`를 포함한 `sitemap.xml`을 자동 생성하도록 했다. `SCIFI_SITE_URL` 환경변수 및 `--site-url` 옵션을 지원한다.
+- `deploy/nginx/site.conf`와 `scripts/preview.py`에 `/robots.txt`, `/sitemap.xml`(`application/xml; charset=utf-8`, `Cache-Control: no-cache`), `/assets/js/seo-06.mjs`(`application/javascript`) 라우팅을 추가했다.
+- `site/index.html`에 기본 `description`, `canonical`, Open Graph, Twitter Card 태그를 추가하고 `app.js?v=seo-06`으로 참조를 갱신했다.
+- `site/assets/js/seo-06.mjs`와 `site/assets/js/app.js`에서 홈(`WebSite` JSON-LD), 전체/분류 목록(`category`만 유지한 `canonical`), 글 상세(`Article` JSON-LD, `og:type="article"`, 절대 URL `og:image`), 미등록 글(`robots="noindex"`) 메타 정보를 동적으로 갱신하도록 구현했다.
+- `tests/test_content.py`에 `sitemap.xml` 검증 2건을 추가해 Python 8건 통과, `tests/seo-06.test.mjs`에 메타 계산 4건을 추가해 JavaScript 11건(`home-03.test.mjs` 7건 + `seo-06.test.mjs` 4건)을 통과했다.
+- 로컬 미리보기(`http://127.0.0.1:8000`)에서 `/robots.txt`, `/sitemap.xml`, `/assets/js/seo-06.mjs`의 HTTP 200 및 MIME 형식을 확인했다.

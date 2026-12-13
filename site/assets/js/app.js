@@ -1,5 +1,6 @@
 import { categories, groupPosts, pageFor, formatDate } from './home-03.mjs';
 import { renderMarkdown } from './markdown.js';
+import { buildPageMeta } from './seo-06.mjs';
 
 const app = document.querySelector('#app');
 const currentCategory = new URLSearchParams(location.search).get('category');
@@ -21,14 +22,75 @@ try {
     const query = (params.get('q') || '').trim().toLowerCase();
     const filtered = posts.filter(post => (!params.get('category') || post.category === params.get('category')) && (!params.get('tag') || (post.tags || []).includes(params.get('tag'))) && [post.title, post.bookTitle, post.author].some(value => (value || '').toLowerCase().includes(query)));
     app.innerHTML = `<h1>전체 목록</h1><div class="grid">${filtered.map(card).join('')}</div>${filtered.length ? '' : '<p>검색 결과가 없습니다. <a href="/archive/">초기화</a></p>'}`;
+    applyPageMeta(buildPageMeta({ pathname: location.pathname, search: location.search, data, siteOrigin: location.origin }));
   } else if (location.pathname.startsWith('/posts/')) {
     const post = bySlug(location.pathname.split('/')[2]);
-    if (!post) app.innerHTML = '<p>글을 찾을 수 없습니다. <a href="/archive/">전체 목록</a></p>';
-    else { const body = await fetch(post.markdownPath); if (!body.ok) throw new Error('본문을 불러오지 못했습니다'); const text = await body.text(); app.innerHTML = `<article><p>${escapeText(labels[post.category])}</p><h1>${escapeText(post.title)}</h1><p>${escapeText(post.summary)}</p><div class="body">${renderMarkdown(text, data.revision)}</div><a href="/archive/">전체 목록</a></article>`; }
+    if (!post) {
+      app.innerHTML = '<p>글을 찾을 수 없습니다. <a href="/archive/">전체 목록</a></p>';
+      applyPageMeta(buildPageMeta({ pathname: location.pathname, search: location.search, data, post: null, siteOrigin: location.origin }));
+    } else {
+      const body = await fetch(post.markdownPath);
+      if (!body.ok) throw new Error('본문을 불러오지 못했습니다');
+      const text = await body.text();
+      app.innerHTML = `<article><p>${escapeText(labels[post.category])}</p><h1>${escapeText(post.title)}</h1><p>${escapeText(post.summary)}</p><div class="body">${renderMarkdown(text, data.revision)}</div><a href="/archive/">전체 목록</a></article>`;
+      applyPageMeta(buildPageMeta({ pathname: location.pathname, search: location.search, data, post, siteOrigin: location.origin }));
+    }
   } else {
     renderHome(data, bySlug);
+    applyPageMeta(buildPageMeta({ pathname: location.pathname, search: location.search, data, siteOrigin: location.origin }));
   }
 } catch (error) { app.textContent = '콘텐츠를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; console.error(error); }
+
+function upsertMeta(attr, key, content) {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+function applyPageMeta(meta) {
+  document.title = meta.title;
+  upsertMeta('name', 'description', meta.description);
+
+  const existingRobots = document.head.querySelector('meta[name="robots"]');
+  if (meta.robots) upsertMeta('name', 'robots', meta.robots);
+  else existingRobots?.remove();
+
+  let canonical = document.head.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.setAttribute('rel', 'canonical');
+    document.head.appendChild(canonical);
+  }
+  canonical.setAttribute('href', meta.canonical);
+
+  upsertMeta('property', 'og:type', meta.og.type);
+  upsertMeta('property', 'og:site_name', meta.og.siteName);
+  upsertMeta('property', 'og:locale', meta.og.locale);
+  upsertMeta('property', 'og:title', meta.og.title);
+  upsertMeta('property', 'og:description', meta.og.description);
+  upsertMeta('property', 'og:url', meta.og.url);
+  upsertMeta('property', 'og:image', meta.og.image);
+
+  upsertMeta('name', 'twitter:card', meta.twitter.card);
+  upsertMeta('name', 'twitter:title', meta.twitter.title);
+  upsertMeta('name', 'twitter:description', meta.twitter.description);
+  upsertMeta('name', 'twitter:image', meta.twitter.image);
+
+  const existingLd = document.getElementById('scifi-ld-json');
+  if (meta.jsonLd) {
+    const script = existingLd || document.createElement('script');
+    script.id = 'scifi-ld-json';
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify(meta.jsonLd);
+    if (!existingLd) document.head.appendChild(script);
+  } else {
+    existingLd?.remove();
+  }
+}
 
 function extendHomeCover() {
   const header = document.querySelector('header');
