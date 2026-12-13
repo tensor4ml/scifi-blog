@@ -9,12 +9,14 @@ from pathlib import Path
 import subprocess
 import tempfile
 import time
+from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 import jwt
 
-from publish_content import publish
+from build_content import resolve_site_url
+from publish_content import publish, snapshot_is_valid
 
 
 def verify_publication(revision):
@@ -23,12 +25,38 @@ def verify_publication(revision):
         index = json.load(response)
     if index.get("revision") != revision:
         raise ValueError("공개된 콘텐츠 리비전이 일치하지 않습니다")
+
+    def check_html(path: str, expected_text: str | None = None) -> None:
+        with urlopen(f"{base}{path}", timeout=10) as response:
+            html = response.read().decode("utf-8")
+        if f'data-scifi-revision="{revision}"' not in html:
+            raise ValueError(f"공개 HTML 리비전이 일치하지 않습니다: {path}")
+        if expected_text and expected_text not in html:
+            raise ValueError(f"공개 HTML 필수 내용이 누락되었습니다: {path}")
+
+    check_html("/")
+    check_html("/archive/")
+    check_html("/archive/?category=review")
+
     if index.get("posts"):
-        path = index["posts"][0]["markdownPath"]
+        first = index["posts"][0]
+        path = first["markdownPath"]
         if not path.startswith(f"/content/{revision}/posts/"):
             raise ValueError("공개 본문 경로가 올바르지 않습니다")
         with urlopen(base + path, timeout=10) as response:
             response.read(1)
+        check_html(f"/posts/{quote(first['slug'], safe='')}/", first["title"])
+
+    try:
+        urlopen(f"{base}/posts/scifi-missing-smoke-check/", timeout=10)
+    except HTTPError as error:
+        if error.code != 404:
+            raise ValueError(f"미등록 글 상태 코드가 404가 아닙니다: {error.code}") from error
+        body = error.read().decode("utf-8", errors="replace")
+        if 'content="noindex"' not in body:
+            raise ValueError("404 응답에 noindex가 없습니다")
+    else:
+        raise ValueError("미등록 글 요청이 404를 반환하지 않았습니다")
 
 
 def request(url, token, payload=None):
@@ -83,7 +111,8 @@ def synchronize():
         if len(sha) != 40 or any(c not in "0123456789abcdef" for c in sha):
             raise ValueError("GitHub 커밋 SHA가 올바르지 않습니다")
         current = root / "current"
-        if current.is_symlink() and current.resolve().name == sha:
+        resolved_site_url = resolve_site_url()
+        if current.is_symlink() and current.resolve().name == sha and snapshot_is_valid(current.resolve(), sha, resolved_site_url):
             return
 
         def status(state, description):
@@ -109,7 +138,7 @@ def synchronize():
                 if latest != sha:
                     status("error", "브랜치가 변경되어 다음 실행에서 다시 시도합니다")
                     return
-                publish(work / "repo" / "content", root, sha, verify_publication)
+                publish(work / "repo" / "content", root, sha, verify_publication, site_url=resolved_site_url)
         except Exception:
             logging.exception("콘텐츠 동기화 실패 commit=%s", sha)
             try:

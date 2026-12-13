@@ -1,10 +1,12 @@
-"""Validate a content snapshot and prepare files for local preview."""
+"""Validate a content snapshot and prepare files for static serving."""
 
 import argparse
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 import shutil
+import subprocess
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
 
@@ -13,6 +15,12 @@ from content_schema import read_document, validate_post
 DEFAULT_SITE_URL = "https://scifi.lalasola.com"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 CATEGORIES = ("review", "author", "wishlist", "essay")
+GENERATOR_VERSION = "07.1"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def resolve_site_url(site_url: str | None = None) -> str:
+    return (site_url or os.environ.get("SCIFI_SITE_URL") or DEFAULT_SITE_URL).strip().rstrip("/")
 
 
 def build_sitemap(posts: list[dict], site_url: str) -> str:
@@ -37,6 +45,79 @@ def build_sitemap(posts: list[dict], site_url: str) -> str:
 
     ET.indent(urlset, space="  ")
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(urlset, encoding="unicode") + "\n"
+
+
+def render_pages(target: Path, site_url: str) -> dict:
+    """Invoke Node.js static page renderer once per build in a restricted environment."""
+    node_bin = os.environ.get("SCIFI_NODE_BIN") or shutil.which("node") or "node"
+    script = REPO_ROOT / "scripts" / "render_pages.mjs"
+    template = REPO_ROOT / "site" / "index.html"
+    restricted_env = {
+        "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin"),
+        "LANG": os.environ.get("LANG", "C.UTF-8"),
+        "LC_ALL": os.environ.get("LC_ALL", "C.UTF-8"),
+    }
+    completed = subprocess.run(
+        [node_bin, str(script), "--target", str(target), "--site-url", site_url, "--template", str(template)],
+        env=restricted_env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    if completed.returncode != 0:
+        raise RuntimeError(f"정적 HTML 생성 실패: {completed.stderr.strip() or completed.stdout.strip()}")
+    result = json.loads(completed.stdout)
+    if result.get("generatorVersion") != GENERATOR_VERSION:
+        raise ValueError(f"생성기 버전 불일치: {result.get('generatorVersion')} != {GENERATOR_VERSION}")
+    return result
+
+
+def validate_pages(target: Path, posts: list[dict], revision: str, site_url: str) -> list[str]:
+    """Verify generated HTML files, revision markers, canonical links, and JSON-LD."""
+    expected = [
+        "html/index.html",
+        "html/archive/index.html",
+        *[f"html/archive/{cat}.html" for cat in CATEGORIES],
+        *[f"html/posts/{post['slug']}/index.html" for post in posts],
+        "html/404.html",
+    ]
+    for rel in expected:
+        file_path = target / rel
+        if not file_path.is_file():
+            raise ValueError(f"필수 정적 HTML 파일이 없습니다: {rel}")
+        text = file_path.read_text(encoding="utf-8")
+        if f'data-scifi-revision="{revision}"' not in text:
+            raise ValueError(f"HTML 리비전 표시가 올바르지 않습니다: {rel}")
+        if "<title>" not in text or '<link rel="canonical"' not in text:
+            raise ValueError(f"HTML 기본 메타 태그가 누락되었습니다: {rel}")
+
+    home_html = (target / "html/index.html").read_text(encoding="utf-8")
+    ld_match = re.search(r'<script id="scifi-ld-json" type="application/ld\+json">(.*?)</script>', home_html)
+    if not ld_match:
+        raise ValueError("홈 JSON-LD가 누락되었습니다")
+    home_ld = json.loads(ld_match.group(1))
+    if home_ld.get("@type") != "WebSite":
+        raise ValueError("홈 JSON-LD 형식이 올바르지 않습니다")
+
+    for post in posts:
+        rel = f"html/posts/{post['slug']}/index.html"
+        article_html = (target / rel).read_text(encoding="utf-8")
+        expected_canonical = f'{site_url}/posts/{quote(post["slug"], safe="")}/'
+        if f'href="{expected_canonical}"' not in article_html:
+            raise ValueError(f"상세 페이지 canonical이 일치하지 않습니다: {rel}")
+        article_ld_match = re.search(r'<script id="scifi-ld-json" type="application/ld\+json">(.*?)</script>', article_html)
+        if not article_ld_match:
+            raise ValueError(f"상세 페이지 JSON-LD가 누락되었습니다: {rel}")
+        article_ld = json.loads(article_ld_match.group(1))
+        if article_ld.get("@type") != "Article" or article_ld.get("headline") != post["title"]:
+            raise ValueError(f"상세 페이지 JSON-LD 내용이 일치하지 않습니다: {rel}")
+
+    not_found_html = (target / "html/404.html").read_text(encoding="utf-8")
+    if 'content="noindex"' not in not_found_html or 'href="/archive/"' not in not_found_html:
+        raise ValueError("404 페이지에 noindex 또는 전체 목록 링크가 누락되었습니다")
+
+    return sorted(expected)
 
 
 def build(source: Path, target: Path, revision: str, site_url: str | None = None) -> None:
@@ -99,9 +180,24 @@ def build(source: Path, target: Path, revision: str, site_url: str | None = None
     for filename, slug in filenames.items():
         _, body = read_document(source / "posts" / filename)
         (snapshot / "posts" / f"{slug}.md").write_text(body, encoding="utf-8")
+
+    resolved_site_url = resolve_site_url(site_url)
     (target / "index.json").write_text(json.dumps({"schemaVersion": 1, "revision": revision, "posts": posts, "home": home}, ensure_ascii=False), encoding="utf-8")
-    resolved_site_url = (site_url or os.environ.get("SCIFI_SITE_URL") or DEFAULT_SITE_URL).strip()
     (target / "sitemap.xml").write_text(build_sitemap(posts, resolved_site_url), encoding="utf-8")
+    render_pages(target, resolved_site_url)
+    files = validate_pages(target, posts, revision, resolved_site_url)
+    (target / "manifest.json").write_text(
+        json.dumps(
+            {
+                "generatorVersion": GENERATOR_VERSION,
+                "siteUrl": resolved_site_url,
+                "revision": revision,
+                "files": files,
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":

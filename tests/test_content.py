@@ -107,3 +107,33 @@ class ContentTest(unittest.TestCase):
             xml_text = (target / "sitemap.xml").read_text(encoding="utf-8")
             self.assertIn("<loc>https://preview.example.com/</loc>", xml_text)
             self.assertNotIn("https://scifi.lalasola.com", xml_text)
+            self.assertTrue((target / "html/index.html").is_file())
+            self.assertIn('href="https://preview.example.com/"', (target / "html/index.html").read_text(encoding="utf-8"))
+
+    def test_build_generates_html_matching_sitemap_and_fails_on_generator_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source"
+            target = root / "target"
+            (source / "posts").mkdir(parents=True)
+            (source / "home-layout.md").write_text("---\nrecommendations: []\nshelves: []\n---\n", encoding="utf-8")
+            (source / "posts" / "r1.md").write_text("---\nslug: review-one\ntitle: 리뷰 글\ncategory: review\nbookTitle: 책\nauthor: 작가\nreadingStatus: read\npublishedAt: 2026-12-10\nsummary: 소개\n---\n본문 내용", encoding="utf-8")
+
+            build(source, target, "rev07", site_url="https://scifi.lalasola.com")
+            self.assertTrue((target / "manifest.json").is_file())
+            self.assertTrue((target / "html/posts/review-one/index.html").is_file())
+            self.assertIn("본문 내용", (target / "html/posts/review-one/index.html").read_text(encoding="utf-8"))
+            self.assertTrue((target / "html/archive/author.html").is_file())
+            self.assertTrue((target / "html/404.html").is_file())
+
+            bad_target = root / "bad_target"
+            previous_node = os.environ.get("SCIFI_NODE_BIN")
+            os.environ["SCIFI_NODE_BIN"] = "/nonexistent-node-bin"
+            try:
+                with self.assertRaises(FileNotFoundError):
+                    build(source, bad_target, "rev07")
+            finally:
+                if previous_node is None:
+                    os.environ.pop("SCIFI_NODE_BIN", None)
+                else:
+                    os.environ["SCIFI_NODE_BIN"] = previous_node

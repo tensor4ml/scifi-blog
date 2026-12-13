@@ -4,9 +4,9 @@ SF 소설을 소개하고 글을 기록하는 정적 웹사이트입니다.
 
 ## 운영 현황
 
-2026-12-13에 [공개 사이트](https://scifi.lalasola.com/)에 Iteration 06을 배포했습니다. OCI 앱 이미지는 `lalasola/scifi:1.2.4-20261213`입니다. 저장소의 `deploy/compose.yml`은 이전 태그를 참조하므로 운영 변경 전 [설계서의 운영 정보](design/design.md#6-운영-경계와-로그)를 확인하세요.
+2026-12-13에 [공개 사이트](https://scifi.lalasola.com/)에 Iteration 06을 배포했습니다. 07차 정적 HTML 생성(SSG)은 로컬 구현 및 검증을 완료했으며 OCI 배포를 준비 중입니다. 저장소의 `deploy/compose.yml`은 이전 태그를 참조하므로 운영 변경 전 [설계서의 운영 정보](design/design.md#6-운영-경계와-로그)를 확인하세요.
 
-[요구사항](prd/prd06.md) · [구현 계획](change/change06.md) · [배포 이력](history/update_history.md) · [데스크톱 화면](BEYOND-header-desktop.png) · [모바일 화면](BEYOND-header-mobile.png)
+[요구사항](prd/prd07.md) · [구현 계획](change/change07.md) · [배포 이력](history/update_history.md) · [데스크톱 화면](BEYOND-header-desktop.png) · [모바일 화면](BEYOND-header-mobile.png)
 
 홈에서는 커버 이미지가 헤더 뒤까지 이어집니다. 메뉴 배경의 검은 그라데이션은 본문에 가까워질수록 옅어집니다. 목록과 상세, 헤더 높이를 측정할 수 없는 환경에서는 단색 배경을 사용합니다.
 
@@ -14,7 +14,7 @@ SF 소설을 소개하고 글을 기록하는 정적 웹사이트입니다.
 
 ## 로컬 미리보기
 
-Python과 `uv`가 설치된 환경에서 저장소 루트에서 실행합니다.
+Python, `uv`, 그리고 Node.js가 설치된 환경에서 저장소 루트에서 실행합니다.
 
 ```sh
 uv sync
@@ -24,11 +24,11 @@ uv run python scripts/preview.py
 
 브라우저에서 `http://127.0.0.1:8000`을 엽니다. 콘텐츠를 수정한 후 두 번째 명령을 다시 실행하고 브라우저를 새로 고칩니다. 예시 글과 작가명은 화면 확인용입니다.
 
-운영 및 로컬 HTML은 `site/assets/css/scifi-v1.2.2.css`와 `app.js?v=seo-06`를 사용합니다. 홈에서 창 폭을 1100px와 760px 전후로 바꿔 커버가 화면 상단까지 이어지고 메뉴가 본문을 가리지 않는지 확인합니다. 로컬 미리보기에서 `/robots.txt`와 `/sitemap.xml`도 함께 확인할 수 있습니다.
+운영 및 로컬 HTML은 `site/assets/css/scifi-v1.2.2.css`와 `app.js?v=seo-07`을 사용하며, 빌드 시 `scripts/render_pages.mjs`가 정적 HTML을 생성합니다(생성기 버전 `07.1`). 홈에서 창 폭을 1100px와 760px 전후로 바꿔 커버가 화면 상단까지 이어지고 메뉴가 본문을 가리지 않는지 확인합니다. 로컬 미리보기에서 `/robots.txt`와 `/sitemap.xml`도 함께 확인할 수 있습니다.
 
-스타일을 변경할 때 배포할 CSS를 새 버전 파일명으로 저장하고 `site/index.html`의 참조를 함께 변경합니다. HTML은 운영 Nginx에서 `Cache-Control: no-cache`로 재검증합니다.
+스타일을 변경할 때 배포할 CSS를 새 버전 파일명으로 저장하고 `site/index.html`의 참조를 함께 변경합니다. HTML은 운영 Nginx에서 `Cache-Control: no-cache`로 재검증합니다. 호스트 동기화 환경에 배포할 때는 `scripts/`, `site/index.html`, `site/package.json`, `site/assets/js/`, `site/assets/vendor/`를 함께 유지하고, `scifi-sync` 계정에서 `node` 실행 가능 여부를 확인합니다.
 
-JavaScript 테스트에는 Node.js가 필요합니다. 테스트는 `uv run python -m unittest discover -s tests`와 `node --test tests/home-03.test.mjs tests/seo-06.test.mjs`로 실행합니다. 홈에서 분류별 11건 이상이면 페이지 이동이 표시됩니다.
+JavaScript 테스트에는 Node.js가 필요합니다. 테스트는 `uv run python -m unittest discover -s tests`와 `node --test tests/*.test.mjs`로 실행합니다. 홈에서 분류별 11건 이상이면 페이지 이동이 표시됩니다.
 
 ## 콘텐츠 작성
 

@@ -166,3 +166,17 @@ README, 03 요구사항·구현 계획, 통합 설계와 이력에 운영 버전
 - OCI 호스트의 `/opt/lalasola/applications/scifi/scripts/build_content.py`를 갱신하고 `scifi-content-sync.service`를 실행해 커밋 `f517b4b` 기준 `/srv/scifi/current/sitemap.xml`을 생성했다.
 - 공개 HTTPS(`https://scifi.lalasola.com`)에서 `/robots.txt` (`200`, `text/plain`), `/sitemap.xml` (`200`, `text/xml; charset=utf-8`, `Cache-Control: no-cache`), `/assets/js/seo-06.mjs` (`200`, `application/javascript`), HTML의 `app.js?v=seo-06` 참조를 확인했다.
 - Google Search Console HTML 태그 소유권 인증(`google-site-verification`)을 `site/index.html`에 반영해 이미지 `lalasola/scifi:1.2.4-20261213`으로 재배포했다.
+
+## v0.7.0 · Iteration 07
+
+2026-12-13 · 로컬 구현 및 Nginx 컨테이너 검증 완료 (OCI 운영 배포 대기)
+
+[요구사항](../prd/prd07.md) · [구현 계획](../change/change07.md) · [통합 설계](../design/design.md)
+
+- `site/package.json`을 추가하고 `site/assets/js/markdown.js`의 `window` 의존성을 제거했으며, `site/assets/js/views-07.mjs`로 홈·목록·상세·푸터 렌더링 함수를 분리했다.
+- `scripts/render_pages.mjs`(생성기 버전 `07.1`)를 추가하고 `scripts/build_content.py`에서 빌드당 1회 Node.js를 실행해 홈(`html/index.html`), 전체/4개 분류 목록(`html/archive/*.html`), 공개 글 상세(`html/posts/{slug}/index.html`), 오류 페이지(`html/404.html`)와 `manifest.json`을 생성·검증하도록 구현했다.
+- `site/index.html`에 `SCIFI:HEAD_*`, `SCIFI:MAIN_*` 치환 경계와 `app.js?v=seo-07` 참조를 반영했고, `site/assets/js/app.js`는 정적 상세/404에서 재요청을 생략하고 홈 페이지네이션·목록 `q`/`tag` 필터만 처리하도록 개편했다.
+- `deploy/nginx/site.conf`에 `http` 문맥 `map` 기반 분류 분기, 끝 슬래시 301 정규화, 미등록 글 HTTP 404 + `noindex` 응답, 내부 `html/`·`manifest.json`·`package.json` 직접 접근 차단을 적용했다. `scripts/preview.py`도 `GET`·`HEAD`에 동일한 라우팅·차단 규칙을 적용했다.
+- `scripts/publish_content.py`와 `scripts/sync_content.py`의 보관 경로를 `snapshots/{생성기 버전-도메인 해시}/{SHA}`로 분리하고 `manifest.json` 기반 재사용·검증 및 `verify_publication()`의 정적 HTML·404 스모크 점검을 추가했다.
+- 단위 테스트: `uv run python -m unittest discover -s tests` **11건 통과**, `node --test tests/*.test.mjs` **14건 통과**.
+- 로컬 Nginx 컨테이너(`lalasola/scifi:1.3.0-20261213`) 검증에서 `/`, `/archive/`, `/archive/?category=review`, `/posts/the-paper-menagerie/`, `/assets/js/views-07.mjs` HTTP 200과 `/posts/missing/`, `/content/html/index.html`, `/content/manifest.json`, `/package.json` HTTP 404를 확인했다.

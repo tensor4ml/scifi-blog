@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import publish_content
 import sync_content
 
 
@@ -39,10 +40,30 @@ class SyncTest(unittest.TestCase):
                     return {}
                 return {"sha": sha}
 
-            with patch.dict(os.environ, env), patch.object(sync_content.jwt, "encode", return_value="jwt"), patch.object(sync_content, "request", side_effect=fake_request):
+            with patch.dict(os.environ, env), patch.object(sync_content.jwt, "encode", return_value="jwt"), patch.object(sync_content, "request", side_effect=fake_request), patch.object(sync_content, "snapshot_is_valid", return_value=True):
                 sync_content.synchronize()
             self.assertFalse((root / "pending-status.json").exists())
             self.assertTrue(any("/statuses/" in url and payload["state"] == "success" for url, payload in calls))
+
+    def test_same_sha_missing_manifest_rebuilds_and_reuses_valid_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source"
+            (source / "posts").mkdir(parents=True)
+            (source / "home-layout.md").write_text("---\nrecommendations: []\nshelves: []\n---\n", encoding="utf-8")
+            (source / "posts" / "p1.md").write_text("---\nslug: post-one\ntitle: 첫 글\ncategory: essay\npublishedAt: 2026-12-13\nsummary: 요약\n---\n본문", encoding="utf-8")
+
+            pub_root = root / "public"
+            sha = "b" * 40
+            publish_content.publish(source, pub_root, sha, site_url="https://scifi.lalasola.com")
+            current_dir = (pub_root / "current").resolve()
+            self.assertTrue(publish_content.snapshot_is_valid(current_dir, sha, "https://scifi.lalasola.com"))
+
+            # Delete a required file to simulate incomplete snapshot; publish should rebuild it.
+            (current_dir / "html/404.html").unlink()
+            self.assertFalse(publish_content.snapshot_is_valid(current_dir, sha, "https://scifi.lalasola.com"))
+            publish_content.publish(source, pub_root, sha, site_url="https://scifi.lalasola.com")
+            self.assertTrue((current_dir / "html/404.html").is_file())
 
 
 if __name__ == "__main__":
