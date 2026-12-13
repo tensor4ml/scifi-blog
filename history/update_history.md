@@ -169,7 +169,7 @@ README, 03 요구사항·구현 계획, 통합 설계와 이력에 운영 버전
 
 ## v0.7.0 · Iteration 07
 
-2026-12-13 · 로컬 구현 및 Nginx 컨테이너 검증 완료 (OCI 운영 배포 대기)
+2026-12-13 · OCI 운영 배포 및 공개 검증 완료
 
 [요구사항](../prd/prd07.md) · [구현 계획](../change/change07.md) · [통합 설계](../design/design.md)
 
@@ -180,3 +180,10 @@ README, 03 요구사항·구현 계획, 통합 설계와 이력에 운영 버전
 - `scripts/publish_content.py`와 `scripts/sync_content.py`의 보관 경로를 `snapshots/{생성기 버전-도메인 해시}/{SHA}`로 분리하고 `manifest.json` 기반 재사용·검증 및 `verify_publication()`의 정적 HTML·404 스모크 점검을 추가했다.
 - 단위 테스트: `uv run python -m unittest discover -s tests` **11건 통과**, `node --test tests/*.test.mjs` **14건 통과**.
 - 로컬 Nginx 컨테이너(`lalasola/scifi:1.3.0-20261213`) 검증에서 `/`, `/archive/`, `/archive/?category=review`, `/posts/the-paper-menagerie/`, `/assets/js/views-07.mjs` HTTP 200과 `/posts/missing/`, `/content/html/index.html`, `/content/manifest.json`, `/package.json` HTTP 404를 확인했다.
+
+### OCI 운영 배포 · 2026-12-13
+
+- OCI 호스트(`Ubuntu 24.04.4 LTS aarch64`)에 `nodejs` 18.19.1을 설치하고 `scifi-sync` 계정의 `render_pages.mjs` 모듈 로딩(`generatorVersion=07.1`)을 확인했다. 백업 위치는 `/tmp/scifi-backup-07.X56Beo`이다.
+- 호스트 `/opt/lalasola/applications/scifi/`에 최신 `scripts/`와 `site/` 템플릿·JS·vendor 모듈을 반영한 뒤 ARM64 이미지 `lalasola/scifi:1.3.0-20261213`을 배포했다(이전 이미지 `1.2.4-20261213`).
+- `scifi-content-sync.service` 실행으로 커밋 `1ad9468` 기준 정적 HTML 스냅샷(`/srv/scifi/current/html/`, `manifest.json`, `index.json`, `sitemap.xml`) 생성 및 `verify_publication()` 통과를 확인한 뒤 `scifi-content-sync.timer`를 재개했다.
+- 공개 HTTPS(`https://scifi.lalasola.com`)에서 `/`, `/archive/`, `/archive/?category=review`, `/posts/the-paper-menagerie/`(`data-scifi-page="article"`, `Article` JSON-LD), `/robots.txt`, `/sitemap.xml` HTTP 200과 `/posts/non-existent-slug/`(`noindex`), `/content/html/index.html`, `/content/manifest.json`, `/package.json` HTTP 404 및 `google-site-verification` 메타 태그를 확인했다.

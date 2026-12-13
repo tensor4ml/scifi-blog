@@ -4,7 +4,7 @@ SF 소설을 소개하고 글을 기록하는 정적 웹사이트입니다.
 
 ## 운영 현황
 
-2026-12-13에 [공개 사이트](https://scifi.lalasola.com/)에 Iteration 06을 배포했습니다. 07차 정적 HTML 생성(SSG)은 로컬 구현 및 검증을 완료했으며 OCI 배포를 준비 중입니다. 저장소의 `deploy/compose.yml`은 이전 태그를 참조하므로 운영 변경 전 [설계서의 운영 정보](design/design.md#6-운영-경계와-로그)를 확인하세요.
+2026-12-13에 [공개 사이트](https://scifi.lalasola.com/)에 Iteration 07(정적 HTML 생성·SSG)을 배포했습니다. OCI 앱 이미지는 `lalasola/scifi:1.3.0-20261213`입니다. 저장소의 `deploy/compose.yml`은 이전 태그를 참조하므로 운영 변경 전 [설계서의 운영 정보](design/design.md#6-운영-경계와-로그)를 확인하세요.
 
 [요구사항](prd/prd07.md) · [구현 계획](change/change07.md) · [배포 이력](history/update_history.md) · [데스크톱 화면](BEYOND-header-desktop.png) · [모바일 화면](BEYOND-header-mobile.png)
 
