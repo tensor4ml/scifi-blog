@@ -4,9 +4,9 @@ SF 소설을 소개하고 글을 기록하는 정적 웹사이트입니다.
 
 ## 운영 현황
 
-2026-12-13에 [공개 사이트](https://scifi.lalasola.com/)에 Iteration 05를 배포했습니다. OCI 앱 이미지는 `lalasola/scifi:1.2.2-20261213`입니다. 저장소의 `deploy/compose.yml`은 이전 태그를 참조하므로 운영 변경 전 [설계서의 운영 정보](design/design.md#6-운영-경계와-로그)를 확인하세요.
+2026-12-13에 [공개 사이트](https://scifi.lalasola.com/)에 Iteration 06을 배포했습니다. OCI 앱 이미지는 `lalasola/scifi:1.2.3-20261213`입니다. 저장소의 `deploy/compose.yml`은 이전 태그를 참조하므로 운영 변경 전 [설계서의 운영 정보](design/design.md#6-운영-경계와-로그)를 확인하세요.
 
-[요구사항](prd/prd05.md) · [구현 계획](change/change05.md) · [배포 이력](history/update_history.md) · [데스크톱 화면](BEYOND-header-desktop.png) · [모바일 화면](BEYOND-header-mobile.png)
+[요구사항](prd/prd06.md) · [구현 계획](change/change06.md) · [배포 이력](history/update_history.md) · [데스크톱 화면](BEYOND-header-desktop.png) · [모바일 화면](BEYOND-header-mobile.png)
 
 홈에서는 커버 이미지가 헤더 뒤까지 이어집니다. 메뉴 배경의 검은 그라데이션은 본문에 가까워질수록 옅어집니다. 목록과 상세, 헤더 높이를 측정할 수 없는 환경에서는 단색 배경을 사용합니다.
 

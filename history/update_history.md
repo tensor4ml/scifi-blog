@@ -148,7 +148,7 @@ README, 03 요구사항·구현 계획, 통합 설계와 이력에 운영 버전
 
 ## v0.6.0 · Iteration 06
 
-2026-12-13 · 로컬 구현 및 검증 완료 (OCI 운영 배포 대기)
+2026-12-13 · OCI 운영 배포 및 공개 검증 완료
 
 [요구사항](../prd/prd06.md) · [구현 계획](../change/change06.md) · [통합 설계](../design/design.md)
 
@@ -159,3 +159,9 @@ README, 03 요구사항·구현 계획, 통합 설계와 이력에 운영 버전
 - `site/assets/js/seo-06.mjs`와 `site/assets/js/app.js`에서 홈(`WebSite` JSON-LD), 전체/분류 목록(`category`만 유지한 `canonical`), 글 상세(`Article` JSON-LD, `og:type="article"`, 절대 URL `og:image`), 미등록 글(`robots="noindex"`) 메타 정보를 동적으로 갱신하도록 구현했다.
 - `tests/test_content.py`에 `sitemap.xml` 검증 2건을 추가해 Python 8건 통과, `tests/seo-06.test.mjs`에 메타 계산 4건을 추가해 JavaScript 11건(`home-03.test.mjs` 7건 + `seo-06.test.mjs` 4건)을 통과했다.
 - 로컬 미리보기(`http://127.0.0.1:8000`)에서 `/robots.txt`, `/sitemap.xml`, `/assets/js/seo-06.mjs`의 HTTP 200 및 MIME 형식을 확인했다.
+
+### OCI 운영 배포 · 2026-12-13
+
+- ARM64 이미지 `lalasola/scifi:1.2.3-20261213`을 빌드(`nginx -t` 통과)해 OCI에 배포했다. 이전 이미지는 `1.2.2-20261213`, 서버 설정 백업은 `/tmp/scifi-compose-before-06.onbig5`이다.
+- OCI 호스트의 `/opt/lalasola/applications/scifi/scripts/build_content.py`를 갱신하고 `scifi-content-sync.service`를 실행해 커밋 `f517b4b` 기준 `/srv/scifi/current/sitemap.xml`을 생성했다.
+- 공개 HTTPS(`https://scifi.lalasola.com`)에서 `/robots.txt` (`200`, `text/plain`), `/sitemap.xml` (`200`, `text/xml; charset=utf-8`, `Cache-Control: no-cache`), `/assets/js/seo-06.mjs` (`200`, `application/javascript`), HTML의 `app.js?v=seo-06` 참조를 확인했다.
