@@ -300,7 +300,7 @@ sequenceDiagram
 ### 5.4 Iteration 06 · 검색엔진 최적화(SEO) 메타와 크롤러 안내
 
 - **크롤러 정책과 사이트맵** — `site/robots.txt`는 공개 경로 수집을 허용하고 `/healthz`를 제외하며 `https://scifi.lalasola.com/sitemap.xml`을 안내한다. `scripts/build_content.py`는 빌드 시 Sitemaps 0.9 규격의 `sitemap.xml`을 스냅샷 루트에 생성한다. 기준 도메인은 `--site-url` 인자, 환경변수 `SCIFI_SITE_URL`, 기본값 `https://scifi.lalasola.com` 순으로 결정한다. `<lastmod>`는 글 상세에 `publishedAt`, 홈·전체 목록·분류 목록에 해당 범위의 최신 `publishedAt`을 기록한다(글이 없는 분류는 생략).
-- **기본 메타와 동적 갱신** — `site/index.html`에 기본 `description`, `canonical`, Open Graph(`og:*`), Twitter Card(`twitter:*`)를 둔다. 브라우저의 `seo-06.mjs`(`buildPageMeta`)는 경로와 인덱스를 바탕으로 페이지별 메타를 계산하고 `app.js`(`applyPageMeta`)가 `<head>`에 반영한다.
+- **기본 메타와 동적 갱신** — `site/index.html`에 Google Search Console 소유권 인증용 `google-site-verification` 메타 태그와 기본 `description`, `canonical`, Open Graph(`og:*`), Twitter Card(`twitter:*`)를 둔다. 브라우저의 `seo-06.mjs`(`buildPageMeta`)는 경로와 인덱스를 바탕으로 페이지별 메타를 계산하고 `app.js`(`applyPageMeta`)가 `<head>`에 반영한다.
   - 홈(`/`): `BEYOND SciFi`, 사이트 소개, `og:type="website"`, `coverStoryImage` 또는 `/assets/images/planet-03.webp` 절대 URL, `WebSite` JSON-LD.
   - 목록(`/archive/`): 분류 지정 시 `<분류명> — BEYOND SciFi`, 미지정 시 `전체 목록 — BEYOND SciFi`. `canonical`은 `category`만 유지하고 `q`·`tag` 파라미터는 제외한다.
   - 글 상세(`/posts/<slug>/`): `<글 제목> — BEYOND SciFi`, `summary`, `og:type="article"`, 글의 `image` 또는 기본 이미지 절대 URL, `Article` JSON-LD(`headline`, `description`, `datePublished`, `url`, `inLanguage`, `image`, `keywords`, `publisher`).
