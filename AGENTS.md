@@ -8,15 +8,16 @@
 
 ## 1. 담당 모델 운영 규칙 (Model Assignment)
 
-본 프로젝트는 모델 전환 없이 **Neon** 모델이 전체 SDLC 단계(**Step 1 ~ Step 5**)를 일관되게 담당합니다.
+본 프로젝트는 문서화·설계 단계와 구현·이력 기록 단계의 역할을 분리하여 **Neon**과 **Hydrogen** 모델이 협업합니다.
 
 | 담당 모델 | 담당 단계 | 주요 책임 및 역할 |
 | :---: | :---: | :--- |
-| **Neon** | **Step 1 ~ Step 5**<br/>(전체 워크플로우) | • 전체 SDLC 워크플로우 진행 관리 및 사용자 커뮤니케이션<br/>• 요구사항 정의서(`prd/prdNN.md`) 작성<br/>• 상세 구현 계획서(`change/changeNN.md`) 수립<br/>• 통합 시스템 설계서(`design/design.md`) 반영 및 최신화<br/>• `change/changeNN.md` 및 `design/design.md` 기반 **실제 코드 구현 및 단위 테스트 수행**<br/>• 구현 완료 후 **`history/update_history.md` 작성 및 업데이트** |
+| **Neon** | **Step 1 ~ Step 3**<br/>(요구사항 · 계획 · 설계) | • 전체 SDLC 초기 워크플로우 진행 관리 및 사용자 커뮤니케이션<br/>• 요구사항 정의서(`prd/prdNN.md`) 작성<br/>• 상세 구현 계획서(`change/changeNN.md`) 수립<br/>• 통합 시스템 설계서(`design/design.md`) 반영 및 최신화 |
+| **Hydrogen** | **Step 4 ~ Step 5**<br/>(구현 · 검증 · 이력 기록) | • `change/changeNN.md` 및 `design/design.md` 기반 **실제 코드 구현, 단위 테스트 및 배포 수행**<br/>• 구현 완료 후 **`history/update_history.md` 작성 및 업데이트**<br/>• `AGENTS.md`의 현재 프로젝트 문서 상태 최신화 |
 
-> **진행 안내 지침**:
-> - Step 3(`design/design.md` 업데이트)를 완료하면 모델 전환을 요청하지 않고 사용자에게 **"설계서(`design/design.md`) 반영을 완료했습니다. 실제 코드 구현을 시작할까요?"**라고 안내합니다.
-> - Step 5(`history/update_history.md` 갱신) 완료 후에도 다른 모델로의 전환을 안내하지 않고, 계속 **Neon** 모델로 다음 작업을 진행합니다.
+> **모델 전환 안내 지침**:
+> - Step 3(`design/design.md` 업데이트)를 완료하면 사용자에게 **"설계서(`design/design.md`) 반영을 완료했습니다. 실제 코드 구현을 시작하기 위해 Hydrogen 모델로 전환해 주세요."**라고 안내합니다.
+> - Step 5(`history/update_history.md` 갱신) 완료 후 다음 신규 기능 또는 변경 작업(Step 1)을 시작할 때는 **Neon** 모델로 전환하도록 안내합니다.
 
 ---
 
@@ -34,7 +35,7 @@ scifi-blog/
 ├── design/
 │   └── design.md            # 통합 시스템 설계서 (최신 아키텍처 및 상세 설계 유지) [Neon 담당]
 └── history/
-    └── update_history.md    # 구현 완료 후 기록하는 변경/업데이트 이력 문서 [Neon 담당]
+    └── update_history.md    # 구현 완료 후 기록하는 변경/업데이트 이력 문서 [Hydrogen 담당]
 ```
 
 ---
@@ -47,7 +48,7 @@ scifi-blog/
 flowchart TD
     Req["사용자 요구사항 입력<br/>(신규 기능 또는 추가/변경 요청)"] --> Step1
     
-    subgraph NeonRole["Neon 담당: 전체 SDLC (요구사항 · 계획 · 설계 · 구현 · 이력 기록)"]
+    subgraph NeonRole["Neon 담당: 요구사항 · 계획 · 설계 (Step 1 ~ Step 3)"]
         subgraph Phase1["1단계: 요구사항 정의 (PRD)"]
             Step1["기존 design/design.md 및<br/>history/update_history.md 분석"] --> CreatePRD["prd/prdNN.md 생성"]
             CreatePRD --> AskStep2["사용자에게 PRD 검토 요청 및<br/>구현 계획서(changeNN.md) 작성 여부 질문"]
@@ -62,17 +63,19 @@ flowchart TD
         AskStep3 -- "사용자 승인/요청" --> Step3
 
         subgraph Phase3["3단계: 설계서 반영 (Design Update)"]
-            Step3["prdNN.md + changeNN.md 기반으로<br/>design/design.md 생성 또는 업데이트"] --> AskStep4["사용자에게 설계서 검토 요청 및<br/>실제 코드 구현 시작 여부 질문"]
+            Step3["prdNN.md + changeNN.md 기반으로<br/>design/design.md 생성 또는 업데이트"] --> AskStep4["사용자에게 설계서 검토 요청 및<br/>Hydrogen 모델 전환 안내"]
         end
+    end
 
-        AskStep4 -- "사용자 구현 지시" --> Step4
+    AskStep4 -- "Hydrogen 전환 및 구현 지시" --> Step4
 
+    subgraph HydrogenRole["Hydrogen 담당: 구현 · 검증 · 이력 기록 (Step 4 ~ Step 5)"]
         subgraph Phase4["4단계: 코드 구현 및 검증 (Implementation)"]
             Step4["changeNN.md 및 design.md에 따라<br/>실제 코드 구현 및 테스트 수행"] --> Step5
         end
 
         subgraph Phase5["5단계: 업데이트 이력 기록 (Update History)"]
-            Step5["구현 완료 즉시<br/>history/update_history.md 생성/갱신"] --> Done["최종 결과 및 문서 링크 보고"]
+            Step5["구현 완료 즉시<br/>history/update_history.md 생성/갱신"] --> Done["최종 결과 및 문서 링크 보고<br/>(다음 작업 시 Neon 전환 안내)"]
         end
     end
 ```
@@ -108,16 +111,16 @@ flowchart TD
   - 아키텍처 다이어그램, 클래스 다이어그램, 시퀀스 다이어그램 최신화
   - DB 스키마, 외부 API 규격, UI 레이아웃 및 세션 상태(`st.session_state`), 예외 처리 및 로깅 명세 업데이트
 - **에이전트 행동 지침**:
-  - `design/design.md` 생성(또는 업데이트) 후 사용자에게 **"설계서(`design/design.md`) 반영을 완료했습니다. 실제 코드 구현을 시작할까요?"**라고 질문하고 승인을 기다립니다.
+  - `design/design.md` 생성(또는 업데이트) 후 사용자에게 **"설계서(`design/design.md`) 반영을 완료했습니다. 실제 코드 구현을 시작하기 위해 Hydrogen 모델로 전환해 주세요."**라고 안내하고 승인을 기다립니다.
 
-### Step 4: 코드 구현 및 테스트 (Implementation) — *[Neon 담당]*
-- 사용자가 구현 시작을 지시하면 **Neon**이 `change/changeNN.md`와 `design/design.md`에 정의된 명세에 따라 정확하게 코드를 작성하고 테스트를 수행합니다.
+### Step 4: 코드 구현 및 테스트 (Implementation) — *[Hydrogen 담당]*
+- 사용자가 Hydrogen 모델로 전환해 구현 시작을 지시하면 **Hydrogen**이 `change/changeNN.md`와 `design/design.md`에 정의된 명세에 따라 정확하게 코드를 작성하고 테스트를 수행합니다.
 - 기술적 제약 및 규칙 준수:
   - Python 패키지 및 가상환경 관리는 `uv`를 사용합니다.
   - 모든 런타임/API/DB 연동 에러는 `logs/error.log`에 상세 Traceback과 함께 기록되어야 합니다.
 
-### Step 5: 업데이트 이력 문서 생성 및 갱신 (`history/update_history.md`) — *[Neon 담당]*
-- **트리거**: Step 4(코드 구현 및 검증)가 완료되면 **Neon**이 **자동으로 즉시** `history/update_history.md`를 생성(이미 존재하면 신규 버전 섹션 추가)하고 `AGENTS.md`의 프로젝트 문서 상태를 최신화합니다.
+### Step 5: 업데이트 이력 문서 생성 및 갱신 (`history/update_history.md`) — *[Hydrogen 담당]*
+- **트리거**: Step 4(코드 구현 및 검증)가 완료되면 **Hydrogen**이 **자동으로 즉시** `history/update_history.md`를 생성(이미 존재하면 신규 버전 섹션 추가)하고 `AGENTS.md`의 프로젝트 문서 상태를 최신화합니다.
 - **포함 내용**:
   - 버전/회차 번호 (예: `v0.1.0 (Iteration 01)`, `v0.2.0 (Iteration 02)`) 및 작업 일시
   - 참조한 문서 링크 (`prd/prdNN.md`, `change/changeNN.md`, `design/design.md`)
@@ -135,7 +138,7 @@ flowchart TD
 2. **요구사항 도출 ($N+1$, Neon)**: 파악한 현황을 바탕으로 `prd/prd{N+1}.md`를 작성합니다.
 3. **구현 계획 수립 ($N+1$, Neon)**: 사용자 확인 후 `change/change{N+1}.md`를 작성합니다 (구현 전 대기).
 4. **설계서 동기화 (Neon)**: 사용자 확인 후 `design/design.md`에 변경 설계를 반영합니다.
-5. **구현 및 이력 기록 (Neon)**: 사용자 승인 후 코드를 구현하고, 완료 즉시 `history/update_history.md`에 `{N+1}`차 업데이트 내역을 기록합니다.
+5. **구현 및 이력 기록 (Hydrogen)**: 사용자 승인 및 Hydrogen 전환 후 코드를 구현하고, 완료 즉시 `history/update_history.md`에 `{N+1}`차 업데이트 내역을 기록합니다.
 
 ---
 
@@ -148,5 +151,4 @@ flowchart TD
 | 02 | [요구사항 정의서](prd/prd02.md) · [구현 계획서](change/change02.md) · [통합 시스템 설계서](design/design.md) · [업데이트 이력](history/update_history.md) | 2026-12-11 OCI 운영 배포 및 공개 응답 확인 |
 | 03 | [요구사항 정의서](prd/prd03.md) · [구현 계획서](change/change03.md) · [통합 시스템 설계서](design/design.md) · [업데이트 이력](history/update_history.md) | 2026-12-12 홈 개편 OCI 운영 배포 및 공개 검증 완료 |
 | 04 | [요구사항 정의서](prd/prd04.md) · [구현 계획서](change/change04.md) · [통합 시스템 설계서](design/design.md) · [업데이트 이력](history/update_history.md) | 2026-12-12 헤더 OCI 운영 배포 및 공개 검증 완료 |
-
 | 05 | [요구사항 정의서](prd/prd05.md) · [구현 계획서](change/change05.md) · [통합 시스템 설계서](design/design.md) · [업데이트 이력](history/update_history.md) | 2026-12-13 푸터 변경 OCI 운영 배포 및 공개 검증 완료 |
